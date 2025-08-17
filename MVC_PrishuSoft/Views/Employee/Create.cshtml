@@ -1,0 +1,80 @@
+﻿@using MVC_Prishusoft.Models
+@model Employee
+@{
+    ViewData["Title"] = "Add Employee";
+    var designations = (System.Data.DataTable)ViewBag.Designations;
+}
+
+<h2>Add Employee</h2>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Firstname" class="form-label"></label>
+        <input asp-for="Firstname" class="form-control" />
+        <span asp-validation-for="Firstname" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Lastname" class="form-label"></label>
+        <input asp-for="Lastname" class="form-control" />
+        <span asp-validation-for="Lastname" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EmailAddress" class="form-label"></label>
+        <input asp-for="EmailAddress" class="form-control" />
+        <span asp-validation-for="EmailAddress" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Designation</label>
+        <select asp-for="DesignationIdRef" id="designation" class="form-select">
+            <option value="">-- Select --</option>
+            @foreach (System.Data.DataRow r in designations.Rows)
+            {
+                <option value="@r["Id"]">@r["DesignationName"]</option>
+            }
+        </select>
+        <span asp-validation-for="DesignationIdRef" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Grade</label>
+        <select asp-for="GradeIdRef" id="grade" class="form-select">
+            <option value="">-- Select --</option>
+        </select>
+        <span asp-validation-for="GradeIdRef" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(function () {
+            $("#designation").change(function () {
+                var id = $(this).val();
+                var grade = $("#grade");
+                grade.empty();
+                grade.append($("<option>").val("").text("-- Select --"));
+                if (!id) return;
+                $.getJSON('@Url.Action("GetGrades", "Employee")', { designationId: id }, function (data) {
+                    $.each(data, function (i, item) {
+                        grade.append($("<option>").val(item.id).text(item.gradeName));
+                    });
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,39 @@
+﻿@model System.Data.DataTable
+@{
+    ViewData["Title"] = "Employee List";
+}
+
+<h2>Employee List</h2>
+
+<p><a class="btn btn-primary" asp-controller="Employee" asp-action="Create">Add Employee</a></p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Firstname</th>
+            <th>Lastname</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Designation</th>
+            <th>Grade</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (System.Data.DataRow row in Model.Rows)
+        {
+            <tr>
+                <td>@row["Firstname"]</td>
+                <td>@row["Lastname"]</td>
+                <td>@row["EmailAddress"]</td>
+                <td>@row["PhoneNumber"]</td>
+                <td>@row["DesignationName"]</td>
+                <td>@row["GradeName"]</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@row["Id"]">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@row["Id"]" onclick="return confirm('Delete this record?');">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

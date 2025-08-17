@@ -1,0 +1,95 @@
+﻿@model MVC_Prishusoft.Models.Employee  
+@{  
+    ViewData["Title"] = "Edit Employee";  
+    var designations = (System.Data.DataTable)ViewBag.Designations;  
+}  
+
+<h2>Edit Employee</h2>  
+
+<form asp-action="Edit" method="post">  
+    <input type="hidden" asp-for="Id" />  
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>  
+
+    <div class="mb-3">  
+        <label asp-for="Firstname" class="form-label"></label>  
+        <input asp-for="Firstname" class="form-control" />  
+        <span asp-validation-for="Firstname" class="text-danger"></span>  
+    </div>  
+
+    <div class="mb-3">  
+        <label asp-for="Lastname" class="form-label"></label>  
+        <input asp-for="Lastname" class="form-control" />  
+        <span asp-validation-for="Lastname" class="text-danger"></span>  
+    </div>  
+
+    <div class="mb-3">  
+        <label asp-for="EmailAddress" class="form-label"></label>  
+        <input asp-for="EmailAddress" class="form-control" />  
+        <span asp-validation-for="EmailAddress" class="text-danger"></span>  
+    </div>  
+
+    <div class="mb-3">  
+        <label asp-for="PhoneNumber" class="form-label"></label>  
+        <input asp-for="PhoneNumber" class="form-control" />  
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>  
+    </div>  
+
+    <div class="mb-3">  
+        <label class="form-label">Designation</label>  
+        <select asp-for="DesignationIdRef" id="designation" class="form-select">  
+            <option value="">-- Select --</option>  
+            @foreach (System.Data.DataRow r in designations.Rows)  
+            {  
+                <option value="@r["Id"]"  
+                        selected="@(Model.DesignationIdRef == (int)r["Id"] ? "selected" : null)">@r["DesignationName"]</option>  
+            }  
+        </select>  
+        <span asp-validation-for="DesignationIdRef" class="text-danger"></span>  
+    </div>  
+
+    <div class="mb-3">  
+        <label class="form-label">Grade</label>  
+        <select asp-for="GradeIdRef" id="grade" class="form-select">  
+            <option value="">-- Select --</option>  
+            <!-- Will be filled by AJAX -->  
+        </select>  
+        <span asp-validation-for="GradeIdRef" class="text-danger"></span>  
+    </div>  
+
+    <button type="submit" class="btn btn-success">Update</button>  
+    <a asp-action="Index" class="btn btn-secondary">Back</a>  
+</form>  
+
+@section Scripts {  
+    <partial name="_ValidationScriptsPartial" />  
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>  
+    <script>  
+        $(function () {  
+            function loadGrades(designationId, selectedGradeId) {  
+                var grade = $("#grade");  
+                grade.empty();  
+                grade.append($("<option>").val("").text("-- Select --"));  
+                if (!designationId) return;  
+                $.getJSON('@Url.Action("GetGrades","Employee")', { designationId: designationId }, function (data) {  
+                    $.each(data, function (i, item) {  
+                        var opt = $("<option>").val(item.id).text(item.gradeName);  
+                        if (selectedGradeId && selectedGradeId == item.id) opt.attr("selected", "selected");  
+                        grade.append(opt);  
+                    });  
+                });  
+            }  
+
+            // On page load, load grades for current selection  
+            var currentDesignation = $("#designation").val();  
+            var selectedGrade = '@Model.GradeIdRef';  
+            if (currentDesignation) {  
+                loadGrades(currentDesignation, selectedGrade);  
+            }  
+
+            $("#designation").change(function () {  
+                var id = $(this).val();  
+                loadGrades(id, null);  
+            });  
+        });  
+    </script>  
+}
